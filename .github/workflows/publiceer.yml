@@ -29,7 +29,12 @@ jobs:
             sleep 10
           done
           test "$(npm view kleerkast-app dist-tags.latest --prefer-online)" = "$V"
-          curl -fsS https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js
-          sleep 5
-          curl -fsS https://cdn.jsdelivr.net/npm/kleerkast-app@latest/versie.js
+          for n in $(seq 1 40); do
+            curl -fsS -o /dev/null https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js || true
+            sleep 15
+            R=$(curl -fsS "https://cdn.jsdelivr.net/npm/kleerkast-app@latest/versie.js" || true)
+            echo "poging $n: $R"
+            case "$R" in *"\"$V\""*) break;; esac
+          done
+          case "$R" in *"\"$V\""*) ;; *) echo "::warning::jsDelivr toont $V nog niet, dat volgt later vanzelf";; esac
           curl -fsS -o /dev/null -w "app.js %{http_code} %{size_download}\n" "https://cdn.jsdelivr.net/npm/kleerkast-app@$V/app.js"
