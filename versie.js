@@ -1,1 +1,1 @@
-window.KASTNIEUWS&&window.KASTNIEUWS({"v": "1.2.0", "wat": ["Kleren die dicht bij elkaar liggen worden nu apart herkend", "Nieuwe knop om twee samengenomen stukken te splitsen: tik op het stuk"]});
+window.KASTNIEUWS&&window.KASTNIEUWS({"v": "1.3.0", "wat": ["Witte kleren op een witte achtergrond worden volledig uitgeknipt", "Tik op een stuk en dan op Klopt de foto niet? om een foto te herstellen"]});
