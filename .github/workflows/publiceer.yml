@@ -17,12 +17,9 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@11
       - name: Zet nieuwe versie op npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           V=$(node -p "require('./package.json').version")
           if npm view "kleerkast-app@$V" version >/dev/null 2>&1; then echo "Versie $V staat er al"; exit 0; fi
-          if [ -z "$NODE_AUTH_TOKEN" ] && ! npm view kleerkast-app version >/dev/null 2>&1; then echo "::notice::Nog geen NPM_TOKEN. Voeg die toe en start deze actie opnieuw."; exit 0; fi
           npm publish --access public
       - name: Wachten tot npm klaar is en oude kopie bij jsDelivr wissen
         run: |
