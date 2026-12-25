@@ -1,1 +1,1 @@
-window.KASTNIEUWS&&window.KASTNIEUWS({"v": "1.0.2", "wat": ["Duidelijker: bij een update blijft je kast vanzelf staan"]});
+window.KASTNIEUWS&&window.KASTNIEUWS({"v": "1.1.0", "wat": ["Bij elke update maakt de app nu zelf een reservekopie", "Knop om terug te halen wat weg is"]});
