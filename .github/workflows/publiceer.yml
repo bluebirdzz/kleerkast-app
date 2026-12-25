@@ -1,0 +1,28 @@
+name: publiceer
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11
+      - name: Zet nieuwe versie op npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if npm view "kleerkast-app@$V" version >/dev/null 2>&1; then echo "Versie $V staat er al"; exit 0; fi
+          if [ -z "$NODE_AUTH_TOKEN" ] && ! npm view kleerkast-app version >/dev/null 2>&1; then echo "::notice::Nog geen NPM_TOKEN. Voeg die toe en start deze actie opnieuw."; exit 0; fi
+          npm publish --access public
+      - name: Oude kopie bij jsDelivr wissen
+        run: curl -fsS https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js || true
