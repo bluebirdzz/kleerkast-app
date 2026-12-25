@@ -24,5 +24,15 @@ jobs:
           if npm view "kleerkast-app@$V" version >/dev/null 2>&1; then echo "Versie $V staat er al"; exit 0; fi
           if [ -z "$NODE_AUTH_TOKEN" ] && ! npm view kleerkast-app version >/dev/null 2>&1; then echo "::notice::Nog geen NPM_TOKEN. Voeg die toe en start deze actie opnieuw."; exit 0; fi
           npm publish --access public
-      - name: Oude kopie bij jsDelivr wissen
-        run: curl -fsS https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js || true
+      - name: Wachten tot npm klaar is en oude kopie bij jsDelivr wissen
+        run: |
+          V=$(node -p "require('./package.json').version")
+          for n in $(seq 1 60); do
+            [ "$(npm view kleerkast-app dist-tags.latest --prefer-online 2>/dev/null)" = "$V" ] && break
+            sleep 10
+          done
+          test "$(npm view kleerkast-app dist-tags.latest --prefer-online)" = "$V"
+          curl -fsS https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js
+          sleep 5
+          curl -fsS https://cdn.jsdelivr.net/npm/kleerkast-app@latest/versie.js
+          curl -fsS -o /dev/null -w "app.js %{http_code} %{size_download}\n" "https://cdn.jsdelivr.net/npm/kleerkast-app@$V/app.js"
