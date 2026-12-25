@@ -15,7 +15,6 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@11
       - name: Zet nieuwe versie op npm
         run: |
           V=$(node -p "require('./package.json').version")
@@ -24,17 +23,18 @@ jobs:
       - name: Wachten tot npm klaar is en oude kopie bij jsDelivr wissen
         run: |
           V=$(node -p "require('./package.json').version")
-          for n in $(seq 1 60); do
+          for n in $(seq 1 200); do
             [ "$(npm view kleerkast-app dist-tags.latest --prefer-online 2>/dev/null)" = "$V" ] && break
-            sleep 10
+            sleep 3
           done
           test "$(npm view kleerkast-app dist-tags.latest --prefer-online)" = "$V"
-          for n in $(seq 1 40); do
-            curl -fsS -o /dev/null https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js || true
+          U=https://unpkg.com/kleerkast-app@latest/versie.js; J=https://cdn.jsdelivr.net/npm/kleerkast-app@latest/versie.js
+          curl -sI "$U" | grep -iE "^(HTTP|cache-control|age|location)" || true
+          for n in $(seq 1 12); do
+            A=$(curl -fsSL "$U" | grep -o '"v": "[^"]*"' || true); B=$(curl -fsS "$J" | grep -o '"v": "[^"]*"' || true)
+            echo "$(date -u +%T) unpkg $A jsdelivr $B"
+            case "$A" in *"\"$V\""*) break;; esac
             sleep 15
-            R=$(curl -fsS "https://cdn.jsdelivr.net/npm/kleerkast-app@latest/versie.js" || true)
-            echo "poging $n: $R"
-            case "$R" in *"\"$V\""*) break;; esac
           done
-          case "$R" in *"\"$V\""*) ;; *) echo "::warning::jsDelivr toont $V nog niet, dat volgt later vanzelf";; esac
+          curl -fsS -o /dev/null https://purge.jsdelivr.net/npm/kleerkast-app@latest/versie.js || true
           curl -fsS -o /dev/null -w "app.js %{http_code} %{size_download}\n" "https://cdn.jsdelivr.net/npm/kleerkast-app@$V/app.js"
